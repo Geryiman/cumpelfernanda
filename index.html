@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>¡Feliz Cumpleaños! 🎂</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&family=Quicksand:wght@500;700&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --rosa: #ffc8dd;
+            --lav: #cdb4db;
+            --crema: #fff5e6;
+            --cielo: #a2d2ff;
+            --noche: #2b1d4a;
+            --noche2: #4a2f75
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent
+        }
+
+        html,
+        body {
+            margin: 0;
+            height: 100%
+        }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            color: var(--crema);
+            background: radial-gradient(circle at 50% 20%, var(--noche2), var(--noche) 70%);
+            overflow-x: hidden;
+            touch-action: manipulation
+        }
+
+        h1,
+        h2,
+        h3,
+        .btn {
+            font-family: 'Fredoka', sans-serif
+        }
+
+        #bg {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0
+        }
+
+        section {
+            position: relative;
+            z-index: 2;
+            min-height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: max(20px, env(safe-area-inset-top)) 18px max(24px, env(safe-area-inset-bottom));
+            text-align: center
+        }
+
+        #hero h1 {
+            font-size: clamp(2.2rem, 9vw, 4.6rem);
+            margin: 0 0 .4em;
+            line-height: 1.1;
+            color: var(--crema);
+            text-shadow: 0 0 24px #ffc8dd99, 0 3px 0 #cdb4db
+        }
+
+        #hero h1 span {
+            display: inline-block;
+            opacity: 0;
+            transform: translateY(30px) scale(.5) rotate(-8deg);
+            animation: pop .6s cubic-bezier(.3, 1.6, .5, 1) forwards
+        }
+
+        @keyframes pop {
+            to {
+                opacity: 1;
+                transform: none
+            }
+        }
+
+        #hero p {
+            opacity: 0;
+            animation: pop .8s 1.4s forwards;
+            margin: 0 0 1.6em;
+            font-weight: 700
+        }
+
+        .btn {
+            border: 0;
+            border-radius: 999px;
+            padding: 16px 32px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #5b3a8c;
+            background: linear-gradient(135deg, var(--rosa), var(--cielo));
+            box-shadow: 0 8px 24px #0005, inset 0 2px 0 #fff9;
+            cursor: pointer;
+            min-height: 56px;
+            transition: transform .15s
+        }
+
+        .btn:active {
+            transform: scale(.93)
+        }
+
+        .hide {
+            display: none !important
+        }
+
+        #heroBtn {
+            opacity: 0;
+            animation: pop .8s 1.9s forwards
+        }
+
+        #gifts {
+            display: none
+        }
+
+        #gifts h2 {
+            font-size: clamp(1.6rem, 6vw, 2.6rem);
+            margin: .2em 0
+        }
+
+        #gifts>p {
+            margin: 0 0 18px;
+            font-weight: 700
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+            width: 100%;
+            max-width: 880px
+        }
+
+        @media(min-width:700px) {
+            .grid {
+                grid-template-columns: repeat(4, 1fr)
+            }
+        }
+
+        .card {
+            background: #ffffff1f;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 2px solid #ffffff55;
+            border-radius: 28px;
+            padding: 18px 8px;
+            color: var(--crema);
+            font: 600 1rem 'Fredoka', sans-serif;
+            cursor: pointer;
+            min-height: 130px;
+            box-shadow: 0 10px 30px #0004;
+            opacity: 0;
+            transform: scale(.4) rotate(-10deg);
+            animation: pop .6s cubic-bezier(.3, 1.6, .5, 1) forwards, float 4s ease-in-out infinite
+        }
+
+        .card .e {
+            display: block;
+            font-size: 2.6rem;
+            margin-bottom: 6px
+        }
+
+        .card.seen {
+            background: linear-gradient(135deg, #ffc8dd55, #a2d2ff44)
+        }
+
+        .card:nth-child(odd) {
+            animation-duration: .6s, 4.5s
+        }
+
+        @keyframes float {
+            50% {
+                translate: 0 -7px
+            }
+        }
+
+        #final {
+            margin-top: 22px
+        }
+
+        #modal {
+            position: fixed;
+            inset: 0;
+            z-index: 20;
+            background: #1b1030cc;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px
+        }
+
+        #modal.on {
+            display: flex
+        }
+
+        .box {
+            background: linear-gradient(160deg, #fff5e6, #ffe3ef 55%, #e3ecff);
+            color: #5a3d7a;
+            border-radius: 32px;
+            max-width: 460px;
+            width: 100%;
+            max-height: 92vh;
+            overflow: auto;
+            padding: 24px 20px;
+            text-align: center;
+            box-shadow: 0 20px 60px #0008;
+            animation: pop .4s cubic-bezier(.3, 1.6, .5, 1) both
+        }
+
+        .box h3 {
+            margin: 0 0 4px;
+            font-size: 1.6rem
+        }
+
+        .box p {
+            margin: 8px 0
+        }
+
+        .stage {
+            min-height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            position: relative;
+            user-select: none
+        }
+
+        .box .btn {
+            font-size: 1rem;
+            padding: 12px 24px;
+            min-height: 48px;
+            margin-top: 10px
+        }
+
+        .x {
+            float: right;
+            border: 0;
+            background: #ffffffaa;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            font-size: 1.2rem;
+            cursor: pointer;
+            color: #5a3d7a
+        }
+
+        .big {
+            font-size: 4.5rem;
+            cursor: pointer;
+            transition: transform .2s;
+            display: inline-block
+        }
+
+        .big:active {
+            transform: scale(1.3) rotate(8deg)
+        }
+
+        .letter {
+            white-space: pre-line;
+            text-align: left;
+            font-size: 1.05rem;
+            line-height: 1.6
+        }
+
+        .tap {
+            position: fixed;
+            z-index: 50;
+            pointer-events: none;
+            font-size: 22px;
+            animation: up .9s ease-out forwards
+        }
+
+        @keyframes up {
+            to {
+                transform: translate(var(--dx), -80px) scale(1.4) rotate(40deg);
+                opacity: 0
+            }
+        }
+
+        .rainbow {
+            width: 240px;
+            height: 120px;
+            border-radius: 240px 240px 0 0;
+            background: radial-gradient(circle at 50% 100%, transparent 38%, #ff9aa2 39% 46%, #ffdac1 47% 54%, #fdfd96 55% 62%, #b5ead7 63% 70%, #a2d2ff 71% 78%, #cdb4db 79% 86%, transparent 87%)
+        }
+
+        .wob {
+            animation: wob .5s
+        }
+
+        @keyframes wob {
+            25% {
+                transform: rotate(-12deg) scale(1.1)
+            }
+
+            75% {
+                transform: rotate(12deg) scale(1.1)
+            }
+        }
+
+        canvas.draw {
+            background: #fffdf8;
+            border-radius: 20px;
+            width: 100%;
+            max-width: 340px;
+            height: 220px;
+            touch-action: none;
+            border: 3px dashed #cdb4db
+        }
+
+        .row {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 8px 0
+        }
+
+        .dot {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 3px solid #fff;
+            box-shadow: 0 2px 6px #0003;
+            cursor: pointer;
+            font-size: 1.4rem;
+            display: grid;
+            place-items: center;
+            background: #fff
+        }
+
+        #mus {
+            position: fixed;
+            top: max(12px, env(safe-area-inset-top));
+            right: 12px;
+            z-index: 30;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: 2px solid #fff6;
+            background: #ffffff30;
+            backdrop-filter: blur(8px);
+            font-size: 1.5rem;
+            cursor: pointer
+        }
+
+        .polaroid {
+            background: #fff;
+            padding: 12px 12px 4px;
+            border-radius: 8px;
+            box-shadow: 0 8px 20px #0003;
+            transform: rotate(-3deg);
+            width: 250px;
+            cursor: pointer
+        }
+
+        .ph {
+            width: 100%;
+            aspect-ratio: 1;
+            background: #ffe3ef;
+            border-radius: 4px;
+            overflow: hidden;
+            display: grid;
+            place-items: center
+        }
+
+        .ph img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover
+        }
+
+        .vacia {
+            font-size: 2.4rem;
+            color: #c2437a;
+            line-height: 1.3
+        }
+
+        .vacia small {
+            font-size: .8rem;
+            word-break: break-all
+        }
+
+        .cuida {
+            background: #ffffffb8;
+            border-radius: 18px;
+            padding: 12px 14px;
+            font-weight: 700;
+            color: #c2437a;
+            margin-top: 12px !important
+        }
+
+        @media(prefers-reduced-motion:reduce) {
+            * {
+                animation-duration: .01s !important;
+                animation-iteration-count: 1 !important
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <canvas id="bg"></canvas>
+
+    <section id="hero">
+        <h1 id="title"></h1>
+        <p>Hicimos florecer algo especial para ti 🌸</p>
+        <button class="btn" id="heroBtn">Abrir tus sorpresas ✨</button>
+    </section>
+
+    <section id="gifts">
+        <h2>Sé todo lo que te gusta 💖</h2>
+        <p>Toca cada cajita misteriosa</p>
+        <div class="grid" id="grid"></div>
+        <button class="btn" id="final">💌 Leer mi carta y lanzar confeti</button>
+    </section>
+
+    <button id="mus" class="hide" aria-label="Activar o silenciar música">🎵</button>
+    <div id="modal">
+        <div class="box"><button class="x" id="close" aria-label="Cerrar">✕</button>
+            <div id="mbody"></div>
+        </div>
+    </div>
+
+    <script>
+        /* ============================================================
+           ✏️ EDITA AQUÍ: nombre de tu amiga y carta final
+           ============================================================ */
+        const NOMBRE = "Fernanda";   // 👈 Cambia el nombre aquí
+
+        // 🎵 MÚSICA DE FONDO: por defecto suena una melodía tipo cajita musical creada en el código.
+        // Si quieres tu canción favorita, pon el archivo mp3 junto al index.html y escribe su nombre aquí, ej: "cancion.mp3"
+        const MUSICA_URL = "";
+
+        // 📸 FOTOS DE LOS RECUERDOS: pon tus fotos en la misma carpeta que el index.html
+        // y cambia aquí los nombres de archivo ("src") y los mensajes ("txt"). Puedes agregar o quitar filas.
+        const FOTOS = [
+            { src: "src/foto1.jpeg", txt: "Eres lindísima 💖" },
+            { src: "src/foto2.jpeg", txt: "Nunca cambies, así eres perfecta ✨" },
+            { src: "src/foto3.jpeg", txt: "Qué bonitos recuerdos contigo 🌸" },
+            { src: "src/foto4.jpeg", txt: "Tu sonrisa ilumina todo 🌷" }
+        ];
+
+        const CARTA = `Querida ${NOMBRE}:
+
+Hoy es tu día y quería que se sintiera tan bonito como tú. 🌸
+
+Gracias por ser tan auténtica, tan tierna y tan divertida. Ojalá este año te traiga muchos chocolates, flores, música de Stray Kids y mucha, mucha felicidad.
+
+Quiero que te cuides mucho: come rico, duerme bien, toma agüita y date tiempo para lo que te hace feliz. Y recuerda que siempre puedes contar conmigo. 🫶
+
+¡Te quiero un montón! 💖
+
+Eres como esa luz suave que vuelve bonito cualquier día gris: tienes una manera única de existir que llena todo de calma, alegría y magia. En tu sonrisa florece la primavera, y en cada gesto tuyo se nota lo maravillosa y linda que eres, tanto por fuera como en lo más bonito de tu corazón. 🌷✨
+
+Con cariño,
+Tu amigo ✨`;   // 👈 Cambia el texto de la carta aquí (puedes usar saltos de línea)
+        /* ============================================================ */
+
+        const $ = s => document.querySelector(s);
+        const colores = ['#ffc8dd', '#cdb4db', '#a2d2ff', '#ffafcc', '#bde0fe', '#fff1a8', '#b5ead7'];
+
+        /* ---------- Título animado ---------- */
+        $('#title').innerHTML = ('¡Feliz Cumpleaños, ' + NOMBRE + '!').split(' ').map((w, i) =>
+            `<span style="animation-delay:${.15 * i}s">${w}</span>`).join(' ');
+        $('#title').style.visibility = 'hidden';
+        document.querySelectorAll('#title span,#hero p,#heroBtn').forEach(e => e.style.animationPlayState = 'paused');
+
+        /* ---------- Canvas: partículas + flores que crecen ---------- */
+        const cv = $('#bg'), ctx = cv.getContext('2d');
+        let W, H, DPR = Math.min(devicePixelRatio || 1, 2);
+        function resize() { W = innerWidth; H = innerHeight; cv.width = W * DPR; cv.height = H * DPR; ctx.setTransform(DPR, 0, 0, DPR, 0, 0) }
+        addEventListener('resize', resize); resize();
+        const stars = Array.from({ length: 70 }, () => ({ x: Math.random(), y: Math.random(), r: Math.random() * 2 + .5, p: Math.random() * 6 }));
+        const N = W < 600 ? 7 : 12;
+        const flores = Array.from({ length: N }, (_, i) => ({
+            x: (i + .5) / N * W + (Math.random() - .5) * 30, top: H * (.45 + Math.random() * .35),
+            delay: Math.random() * 2.2, r: (W < 600 ? 26 : 34) + Math.random() * 16,
+            c: colores[i % colores.length], n: 5 + (i % 3), ph: Math.random() * 6
+        }));
+        const t0 = performance.now(); let bloomDone = false;
+        function flor(f, t) {
+            const g = Math.min(1, Math.max(0, (t - f.delay) / 1.6));         // tallo
+            const b = Math.min(1, Math.max(0, (t - f.delay - 1.4) / 1.2));      // flor
+            const sway = Math.sin(t * 1.2 + f.ph) * 6 * g;
+            const y = H - (H - f.top) * g, x = f.x + sway;
+            ctx.strokeStyle = '#8fd3a8'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+            ctx.beginPath(); ctx.moveTo(f.x, H); ctx.quadraticCurveTo(f.x, (H + y) / 2, x, y); ctx.stroke();
+            if (b <= 0) return;
+            const e = 1 + Math.sin(b * Math.PI) * .2, R = f.r * b * e;
+            ctx.save(); ctx.translate(x, y); ctx.rotate(t * .2 + f.ph);
+            ctx.fillStyle = f.c;
+            for (let i = 0; i < f.n; i++) { ctx.rotate(Math.PI * 2 / f.n); ctx.beginPath(); ctx.ellipse(0, -R * .6, R * .38, R * .62, 0, 0, 7); ctx.fill() }
+            ctx.fillStyle = '#fff1a8'; ctx.beginPath(); ctx.arc(0, 0, R * .3, 0, 7); ctx.fill(); ctx.restore();
+        }
+        function loop(now) {
+            const t = (now - t0) / 1000;
+            ctx.clearRect(0, 0, W, H);
+            stars.forEach(s => { ctx.globalAlpha = .4 + .6 * Math.abs(Math.sin(t + s.p)); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(s.x * W, s.y * H, s.r, 0, 7); ctx.fill() });
+            ctx.globalAlpha = 1;
+            flores.forEach(f => flor(f, t));
+            if (!bloomDone && t > 4.6) { bloomDone = true; revelar() }
+            requestAnimationFrame(loop);
+        }
+        requestAnimationFrame(loop);
+
+        /* ---------- Se revela el texto cuando terminan de florecer ---------- */
+        function revelar() {
+            $('#title').style.visibility = 'visible';
+            document.querySelectorAll('#title span,#hero p,#heroBtn').forEach(e => e.style.animationPlayState = 'running');
+            confetti({ particleCount: 140, spread: 90, origin: { y: .5 }, colors: colores });
+            setTimeout(() => confetti({ particleCount: 80, angle: 60, spread: 70, origin: { x: 0, y: .7 } }), 400);
+            setTimeout(() => confetti({ particleCount: 80, angle: 120, spread: 70, origin: { x: 1, y: .7 } }), 400);
+        }
+
+        /* ---------- Efecto al tocar: corazones, flores y estrellitas ---------- */
+        const efx = ['💖', '🌸', '✨', '⭐', '🌷', '💗', '🎀'];
+        addEventListener('pointerdown', e => {
+            for (let i = 0; i < 3; i++) {
+                const s = document.createElement('span'); s.className = 'tap'; s.textContent = efx[Math.random() * efx.length | 0];
+                s.style.left = e.clientX - 10 + 'px'; s.style.top = e.clientY - 10 + 'px'; s.style.setProperty('--dx', (Math.random() * 80 - 40) + 'px');
+                document.body.appendChild(s); setTimeout(() => s.remove(), 950)
+            }
+        });
+
+        /* ---------- Sonido (melodía alegre con WebAudio) ---------- */
+        let ac;
+        function melodia() {
+            ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+            [523, 659, 784, 659, 880, 784, 1047].forEach((f, i) => {
+                const o = ac.createOscillator(), g = ac.createGain(); o.type = 'triangle'; o.frequency.value = f;
+                const t = ac.currentTime + i * .18; g.gain.setValueAtTime(.2, t); g.gain.exponentialRampToValueAtTime(.001, t + .17);
+                o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + .18)
+            });
+        }
+
+        /* ---------- Música de fondo (cajita musical en bucle) ---------- */
+        let musOn = true, musGain, musAudio;
+        function startMusic() {
+            $('#mus').classList.remove('hide');
+            if (MUSICA_URL) { musAudio = new Audio(MUSICA_URL); musAudio.loop = true; musAudio.volume = .5; musAudio.play().catch(() => { }); return }
+            ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+            if (ac.state == 'suspended') ac.resume();
+            musGain = ac.createGain(); musGain.gain.value = .5; musGain.connect(ac.destination);
+            const E = .32; // duración de cada notita
+            const bars = [[130.8, [523, 659, 784, 659, 1047, 784, 659, 523]], [110, [440, 523, 659, 523, 880, 659, 523, 440]],
+            [87.3, [349, 440, 523, 440, 698, 523, 440, 349]], [98, [392, 494, 587, 494, 784, 587, 494, 392]]];
+            const nota = (f, t, d, v, tipo) => {
+                const o = ac.createOscillator(), g = ac.createGain(); o.type = tipo; o.frequency.value = f;
+                g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g); g.connect(musGain); o.start(t); o.stop(t + d)
+            };
+            let step = 0, next = ac.currentTime + .1;
+            setInterval(() => {
+                while (next < ac.currentTime + .6) {
+                    const b = bars[(step >> 3) % 4], i = step % 8;
+                    if (i == 0) nota(b[0], next, E * 7, .16, 'triangle');
+                    if (i == 4) nota(b[0] * 2, next, E * 3, .05, 'triangle');
+                    nota(b[1][i], next, E * 2.2, .09, 'sine'); nota(b[1][i] * 2, next, E, .025, 'sine');
+                    next += E; step++
+                }
+            }, 120);
+        }
+        $('#mus').onclick = () => {
+            musOn = !musOn; $('#mus').textContent = musOn ? '🎵' : '🔇';
+            if (musAudio) musOn ? musAudio.play() : musAudio.pause();
+            if (musGain) musGain.gain.value = musOn ? .5 : 0
+        };
+
+        /* ---------- Caritas SVG estilo peluche (inspiradas en Sanrio) ---------- */
+        function carita(k) {
+            const d = {
+                kitty: { ear: '#fff', extra: '<path d="M62 22l14-8 4 14z" fill="#ff6b8b"/><path d="M62 22l-10-6 2 14z" fill="#ff6b8b"/><circle cx="62" cy="22" r="5" fill="#ff4f7a"/>', nose: '#ffd54a', whisk: 1 },
+                cinna: { ear: '#bfe3ff', extra: '', nose: '#ffb3c6', whisk: 0, long: 1 },
+                kuromi: { ear: '#3b3350', extra: '<circle cx="50" cy="22" r="6" fill="#ff8fb8"/>', nose: '#ff8fb8', whisk: 0, hood: '#3b3350' },
+                melody: { ear: '#ffb3cf', extra: '<circle cx="68" cy="24" r="6" fill="#ff6b9a"/>', nose: '#ffd54a', whisk: 0, hood: '#ffb3cf', long: 1 }
+            };
+            const c = d[k];
+            const ears = c.long
+                ? `<ellipse cx="22" cy="40" rx="11" ry="30" fill="${c.ear}" transform="rotate(14 22 40)"/><ellipse cx="78" cy="40" rx="11" ry="30" fill="${c.ear}" transform="rotate(-14 78 40)"/>`
+                : `<path d="M16 46L22 10 46 30z" fill="${c.ear}" stroke="#e8d9ee"/><path d="M84 46L78 10 54 30z" fill="${c.ear}" stroke="#e8d9ee"/>`;
+            const hood = c.hood ? `<ellipse cx="50" cy="58" rx="40" ry="38" fill="${c.hood}"/>` : '';
+            return `<svg viewBox="0 0 100 100" width="170" height="170">${ears}${hood}
+  <ellipse cx="50" cy="60" rx="${c.hood ? 33 : 40}" ry="${c.hood ? 30 : 33}" fill="#fff" stroke="#e8d9ee"/>${c.extra}
+  <circle cx="36" cy="58" r="4" fill="#3a2a4d"/><circle cx="64" cy="58" r="4" fill="#3a2a4d"/>
+  <ellipse cx="50" cy="66" rx="5" ry="3.5" fill="${c.nose}"/>
+  <circle cx="26" cy="68" r="5" fill="#ffc8dd" opacity=".8"/><circle cx="74" cy="68" r="5" fill="#ffc8dd" opacity=".8"/>
+  ${c.whisk ? '<path d="M8 58h16M8 66h16M76 58h16M76 66h16" stroke="#3a2a4d" stroke-width="2" stroke-linecap="round"/>' : ''}</svg>`;
+        }
+
+        /* ---------- Contenido de cada cajita ---------- */
+        const regalos = [
+            {
+                e: '🎀', n: 'Sanrio', c: 'Eres tan tierna como ellos. Cuídate mucho, ¿sí? Te quiero un montón.', build() {
+                    const ls = [['kitty', 'Hello Kitty', ['¡Tienes un moño lindo en el corazón! 🎀', 'Eres la persona más tierna que conozco 💖', 'Hoy el día es tuyo, ¡a brillar! ✨', 'Tu sonrisa vale más que mil moños 🌸']],
+                    ['cinna', 'Cinnamoroll', ['¡Eres suave como una nube! ☁️', 'Con tu risa hasta los días grises se ven azules 💙', 'Vuela alto, que tú puedes con todo 🐶', 'Qué bonito es tenerte de amiga 🫶']],
+                    ['kuromi', 'Kuromi', ['Un poquito traviesa, muy tierna 😈💜', 'Tu actitud es lo mejor, nunca la cambies 🖤', 'Eres una reina, y lo sabes 👑', 'Cuídate mucho, ¿eh? Te lo dice Kuromi 💜']],
+                    ['melody', 'My Melody', ['¡Dulce como un pastelito! 🍓', 'Mereces todo lo bonito del mundo 🌷', 'Eres un amor de persona 💕', 'Abrazo gigante de cumpleaños 🤗']]];
+                    let i = 0;
+                    return {
+                        h: `<h3>Mundo Sanrio 🎀</h3><div class="stage"><div id="sv"></div><p id="st"></p></div><button class="btn" id="nx">Siguiente peluche 💕</button>`,
+                        init() { const go = () => { const l = ls[i % 4]; $('#sv').innerHTML = carita(l[0]); $('#sv').className = 'wob'; setTimeout(() => $('#sv').className = '', 500); $('#st').innerHTML = `<b>${l[1]}</b><br>${l[2][(i >> 2) % l[2].length]}`; i++ }; go(); $('#nx').onclick = go; $('#sv').onclick = go }
+                    }
+                }
+            },
+            {
+                e: '🦄', n: 'My Little Pony', c: 'Ojalá siempre haya un arcoíris después de los días difíciles. Cuídate mucho.', build() {
+                    return {
+                        h: `<h3>Rincón mágico 🌈</h3><div class="stage"><div class="rainbow"></div><div class="big" id="pn">🦄</div><p>¡Toca al unicornio para lanzar destellos!</p></div>`,
+                        init() { $('#pn').onclick = e => { confetti({ particleCount: 70, spread: 100, scalar: .9, shapes: ['star'], colors: ['#ff9aa2', '#fdfd96', '#b5ead7', '#a2d2ff', '#cdb4db'], origin: { y: .6 } }) } }
+                    }
+                }
+            },
+            {
+                e: '🎤', n: 'Stray Kids & Quokka', c: 'Descansa, toma agüita y come rico. Cuídate mucho, ¡te quiero!', build() {
+                    return {
+                        h: `<h3>Stray Kids & Han Quokka 💿</h3><div class="stage"><div class="big" id="al">💿</div><div id="pc" style="display:none;background:#fff;border:6px solid #ffc8dd;border-radius:14px;padding:14px 22px;transform:rotate(-4deg)">🐺🐿️🐰🐶<br><b>Photocard especial</b><br>"STAY contigo siempre" 💗</div><p>Toca el álbum: ¡música y photocard!</p>
+   <svg id="qk" viewBox="0 0 100 90" width="120" height="108" style="cursor:pointer"><ellipse cx="50" cy="62" rx="32" ry="26" fill="#c9a37d"/><circle cx="26" cy="30" r="9" fill="#c9a37d"/><circle cx="74" cy="30" r="9" fill="#c9a37d"/><circle cx="50" cy="42" r="28" fill="#d9b48f"/><ellipse cx="50" cy="50" rx="17" ry="12" fill="#f6e3cf"/><circle cx="39" cy="38" r="3.5" fill="#2b1d4a"/><circle cx="61" cy="38" r="3.5" fill="#2b1d4a"/><ellipse cx="50" cy="46" rx="5" ry="3.5" fill="#2b1d4a"/><path d="M40 54q10 10 20 0" stroke="#2b1d4a" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="31" cy="48" r="4" fill="#ffb3c6" opacity=".8"/><circle cx="69" cy="48" r="4" fill="#ffb3c6" opacity=".8"/></svg><p>¡Quokka sonriente! 🌞 (tócalo)</p></div>`,
+                        init() {
+                            $('#al').onclick = () => { melodia(); $('#al').classList.add('wob'); $('#pc').style.display = 'block'; confetti({ particleCount: 40, spread: 60, origin: { y: .5 } }) };
+                            $('#qk').onclick = () => { $('#qk').style.transition = 'transform .3s'; $('#qk').style.transform = 'translateY(-18px) rotate(8deg)'; setTimeout(() => $('#qk').style.transform = '', 300) }
+                        }
+                    }
+                }
+            },
+            {
+                e: '📸', n: 'Recuerdos', c: 'Eres lindísima por dentro y por fuera. Nunca cambies, así eres perfecta. 💖', build() {
+                    let k = 0; return {
+                        h: `<h3>Nuestros recuerdos 📸</h3><div class="stage"><div class="polaroid" id="po"><div class="ph" id="pi"></div><p id="pt"></p></div><p>Toca la foto para ver la siguiente 💕</p></div><div class="row"><button class="btn" id="pv">◀</button><button class="btn" id="pn2">▶</button></div>`,
+                        init() {
+                            const go = d => {
+                                k = (k + d + FOTOS.length) % FOTOS.length; const f = FOTOS[k]; const im = new Image(); im.alt = '';
+                                im.onload = () => { $('#pi').innerHTML = ''; $('#pi').appendChild(im) };
+                                im.onerror = () => { $('#pi').innerHTML = '<div class="vacia">📷<br>Aquí va tu foto<br><small>' + f.src + '</small></div>' };
+                                im.src = f.src; $('#pt').textContent = f.txt
+                            };
+                            go(0); $('#po').onclick = () => go(1); $('#pv').onclick = () => go(-1); $('#pn2').onclick = () => go(1)
+                        }
+                    }
+                }
+            },
+            {
+                e: '🍫', n: 'Chocolates y flores', c: 'Date tus antojitos sin culpa, te los mereces. Cuídate mucho, te quiero.', build() {
+                    return {
+                        h: `<h3>Para endulzar tu día 🍫</h3><div class="stage"><div style="font-size:3rem">🌷🌸💐🌸🌷</div><div class="big" id="ch">🍫</div><p id="cm">Toca el chocolate...</p></div>`,
+                        init() { let b = 0; $('#ch').onclick = () => { b++; $('#ch').textContent = ['🍫', '🍪', '😋', '🍫'][b % 4]; $('#cm').innerHTML = '<b>¡Ñam ñam! Para endulzar tu día</b> 💕' } }
+                    }
+                }
+            },
+            {
+                e: '😺', n: 'Arte y papelería', c: 'Sigue creando cosas que te hagan feliz. Cuídate, ¿va?', build() {
+                    return {
+                        h: `<h3>Arte y stickers 🖍️</h3><div class="stage"><svg id="bongo" viewBox="0 0 120 90" width="150" height="112" style="cursor:pointer"><rect x="5" y="66" width="110" height="18" rx="9" fill="#cdb4db"/><ellipse cx="60" cy="52" rx="34" ry="30" fill="#ffd6a5"/><path d="M30 34L34 10 50 26zM90 34L86 10 70 26z" fill="#ffd6a5"/><circle cx="48" cy="44" r="3.5" fill="#3a2a4d"/><circle cx="72" cy="44" r="3.5" fill="#3a2a4d"/><path d="M54 52q6 6 12 0" stroke="#3a2a4d" stroke-width="2.5" fill="none" stroke-linecap="round"/><ellipse id="pl" cx="40" cy="66" rx="11" ry="8" fill="#fff"/><ellipse id="pr" cx="80" cy="58" rx="11" ry="8" fill="#fff"/></svg><p>¡Toca al gatito Bongo!</p>
+   <canvas class="draw" id="dw"></canvas><div class="row" id="mk"></div><div class="row" id="sk"></div><p>Elige un marcador y dibuja, o un sticker y pégalo 🐾</p><div class="row"><button class="btn" id="dl">⬇️ Descargar mi dibujo</button><button class="btn" id="bo">🧽 Borrar</button></div></div>`,
+                        init() {
+                            let p = 0; $('#bongo').onclick = () => { p ^= 1; $('#pl').setAttribute('cy', p ? 58 : 66); $('#pr').setAttribute('cy', p ? 66 : 58) };
+                            const c = $('#dw'), x = c.getContext('2d'); c.width = 340 * DPR; c.height = 220 * DPR; x.scale(DPR, DPR);
+                            let mode = { t: 'm', v: '#ff7aa8' }, down = 0;
+                            const blanco = () => { x.fillStyle = '#fffdf8'; x.fillRect(0, 0, 340, 220) }; blanco();
+                            $('#bo').onclick = blanco;
+                            $('#dl').onclick = () => { const a = document.createElement('a'); a.download = 'mi-arte-kawaii.png'; a.href = c.toDataURL('image/png'); document.body.appendChild(a); a.click(); a.remove() };
+                            ['#ff7aa8', '#8ec5ff', '#b39ddb', '#ffd54a', '#7fd8a6'].forEach(k => { const d = document.createElement('div'); d.className = 'dot'; d.style.background = k; d.onclick = () => mode = { t: 'm', v: k }; $('#mk').appendChild(d) });
+                            ['😺', '😻', '🐾', '🐈', '🐱'].forEach(k => { const d = document.createElement('div'); d.className = 'dot'; d.textContent = k; d.onclick = () => mode = { t: 's', v: k }; $('#sk').appendChild(d) });
+                            const pos = e => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) * 340 / r.width, (e.clientY - r.top) * 220 / r.height] };
+                            c.onpointerdown = e => { const [a, b] = pos(e); if (mode.t == 's') { x.font = '34px serif'; x.textAlign = 'center'; x.fillText(mode.v, a, b + 12) } else { down = 1; x.strokeStyle = mode.v; x.lineWidth = 6; x.lineCap = 'round'; x.beginPath(); x.moveTo(a, b) } };
+                            c.onpointermove = e => { if (down) { const [a, b] = pos(e); x.lineTo(a, b); x.stroke() } };
+                            c.onpointerup = c.onpointerleave = () => down = 0
+                        }
+                    }
+                }
+            },
+            {
+                e: '💘', n: 'Bonus: Pucca', c: 'Tienes un amigo que te quiere mucho y está para ti siempre. ¡Cuídate!', build() {
+                    return {
+                        h: `<h3>Bonus: Pucca 💘</h3><div class="stage"><svg id="pu" viewBox="0 0 100 110" width="150" height="165" style="cursor:pointer"><circle cx="22" cy="24" r="13" fill="#2b1d4a"/><circle cx="78" cy="24" r="13" fill="#2b1d4a"/><circle cx="50" cy="48" r="30" fill="#ffe0c7"/><path d="M20 40q30-26 60 0q-30-8-60 0z" fill="#2b1d4a"/><circle cx="40" cy="52" r="3.5" fill="#2b1d4a"/><circle cx="60" cy="52" r="3.5" fill="#2b1d4a"/><circle cx="32" cy="60" r="5" fill="#ff8fb8" opacity=".8"/><circle cx="68" cy="60" r="5" fill="#ff8fb8" opacity=".8"/><path d="M44 62q6 6 12 0" stroke="#e0364f" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M28 82h44l8 26H20z" fill="#e0364f"/></svg><p>Pucca te manda un montón de besitos 💋</p></div>`,
+                        init() { $('#pu').onclick = () => { const s = $('.stage'); for (let i = 0; i < 10; i++) { const h = document.createElement('span'); h.className = 'tap'; h.style.position = 'absolute'; h.style.left = 30 + Math.random() * 40 + '%'; h.style.top = '50%'; h.style.setProperty('--dx', (Math.random() * 120 - 60) + 'px'); h.textContent = ['💗', '💕', '💖', '💘'][i % 4]; s.appendChild(h); setTimeout(() => h.remove(), 950) } } }
+                    }
+                }
+            }
+        ];
+
+        /* ---------- Cajas misteriosas ---------- */
+        regalos.forEach((r, i) => {
+            const b = document.createElement('button'); b.className = 'card'; b.style.animationDelay = (i * .15) + 's,' + (i * .3) + 's';
+            b.innerHTML = `<span class="e">🎁</span>${'¿Sorpresa?'}`;
+            b.onclick = () => { b.classList.add('seen'); b.innerHTML = `<span class="e">${r.e}</span>${r.n}`; abrir(r) };
+            $('#grid').appendChild(b);
+        });
+        function abrir(r) { const o = r.build(); $('#mbody').innerHTML = o.h; $('#modal').classList.add('on'); o.init && o.init(); $('#mbody').insertAdjacentHTML('beforeend', '<p class="cuida">💌 ' + r.c + '</p>'); confetti({ particleCount: 30, spread: 60, origin: { y: .4 }, colors: colores }) }
+        $('#close').onclick = () => $('#modal').classList.remove('on');
+        $('#modal').onclick = e => { if (e.target.id == 'modal') $('#modal').classList.remove('on') };
+
+        /* ---------- Botón de inicio y carta final ---------- */
+        $('#heroBtn').onclick = () => {
+            startMusic();
+            confetti({ particleCount: 120, spread: 100, origin: { y: .7 }, colors: colores });
+            $('#hero').classList.add('hide'); $('#gifts').style.display = 'flex'; scrollTo(0, 0)
+        };
+        $('#final').onclick = () => {
+            $('#mbody').innerHTML = `<h3>Una carta para ti 💌</h3><div class="stage" style="min-height:0"><div class="letter" id="lt"></div></div><button class="btn" id="mc">¡Más confeti! 🎉</button>`;
+            $('#lt').textContent = CARTA; $('#modal').classList.add('on');
+            const fiesta = () => { const end = Date.now() + 2200; (function f() { confetti({ particleCount: 6, angle: 60, spread: 60, origin: { x: 0 }, colors: colores }); confetti({ particleCount: 6, angle: 120, spread: 60, origin: { x: 1 }, colors: colores }); if (Date.now() < end) requestAnimationFrame(f) })() };
+            fiesta(); $('#mc').onclick = fiesta
+        };
+    </script>
+</body>
+
+</html>
